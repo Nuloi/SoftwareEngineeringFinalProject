@@ -151,13 +151,16 @@
 ## 5. 데이터 구조 (초안)
 
 ```
-Player   : name, level, exp, hp, maxHp, mp, maxMp, atk, def, spd, gold, inventory, skills
-Monster  : name, hp, atk, def, spd, expReward, goldReward, dropTable
-Skill    : name, mpCost, power, type(공격/회복/버프)
-Item     : name, type(소모품/장비), effect, price
-Stage    : number, eventCount, monsterPool, boss
-Event    : type(전투/상점/선택지), data
+GameCharacter : name, level, exp, gold, hp, maxHp, mp, maxMp, atk, def, spd, inventory, skills
+Skill         : name, mpCost, power, type(공격/회복/버프)
+Item          : name, type(소모품/장비), effect, price
+Stage         : number, eventCount, monsterPool, boss
+Event         : type(전투/상점/선택지), data
 ```
+
+- 플레이어와 몬스터를 **`GameCharacter` 하나로 통합** (전투 로직을 한 번만 작성)
+- 몬스터의 `exp`, `gold` = 처치 시 플레이어가 얻는 보상
+- 몬스터의 `inventory` = 드롭 아이템 후보
 
 ---
 
@@ -231,13 +234,13 @@ Event    : type(전투/상점/선택지), data
 |------|------|------|
 | **A** | 전투 | 턴 진행, 4개 커맨드(공격/스킬/방어/아이템), 데미지 계산, 경험치·레벨업, 몬스터 데이터 |
 | **B** | 진행 | 메인 메뉴, 던전 사이클, 랜덤 이벤트 3종, 상점, 저장/불러오기 |
-| 공통 | 모델 | Player, Monster, Item, Skill, 인터페이스 정의 (첫 주에 함께) |
+| 공통 | 모델 | GameCharacter, Item, Skill, 인터페이스 정의 (첫 주에 함께) |
 
 ### 7.3 패키지 구조
 
 ```
 rpg/
- ├─ model/     (공통) Player, Monster, Item, Skill
+ ├─ model/     (공통) GameCharacter, Item, Skill
  ├─ api/       (공통) 인터페이스, BattleResult, SaveData
  ├─ battle/    (A)   TurnBattleSystem, StageMonsterFactory
  ├─ dungeon/   (B)   Dungeon, BattleEvent, ShopEvent, ChoiceEvent
@@ -256,26 +259,26 @@ public enum BattleResult {
 
 ```java
 public interface BattleSystem {
-    BattleResult fight(Player player, Monster monster);
+    BattleResult fight(GameCharacter player, GameCharacter monster);
 }
 ```
 
 ```java
 public interface MonsterFactory {
-    Monster createNormal(int stage);
-    Monster createBoss(int stage);
+    GameCharacter createNormal(int stage);
+    GameCharacter createBoss(int stage);
 }
 ```
 
 ```java
 public interface GameEvent {
-    void run(Player player);
+    void run(GameCharacter player);
 }
 ```
 
 ```java
 public interface Shop {
-    void open(Player player);
+    void open(GameCharacter player);
 }
 ```
 
@@ -300,7 +303,7 @@ B는 전투가 완성되기 전에도 던전을 테스트할 수 있음:
 
 ```java
 public class FakeBattleSystem implements BattleSystem {
-    public BattleResult fight(Player player, Monster monster) {
+    public BattleResult fight(GameCharacter player, GameCharacter monster) {
         return BattleResult.WIN;
     }
 }
@@ -312,8 +315,8 @@ A도 던전 없이 전투만 따로 실행해서 테스트:
 public class BattleTest {
     public static void main(String[] args) {
         BattleSystem battle = new TurnBattleSystem();
-        Player player = new Player("용사");
-        Monster monster = new StageMonsterFactory().createNormal(1);
+        GameCharacter player = new GameCharacter("용사");
+        GameCharacter monster = new StageMonsterFactory().createNormal(1);
         System.out.println(battle.fight(player, monster));
     }
 }
