@@ -1,0 +1,30 @@
+{
+  "player": {
+    "name": "����",
+    "level": 3,
+    "exp": 22,
+    "hp": 70,
+    "maxHp": 70,
+    "mp": 30,
+    "maxMp": 30,
+    "atk": 14,
+    "def": 7,
+    "spd": 7,
+    "gold": 98
+  },
+  "inventory": [
+    {
+      "id": "potion",
+      "count": 2
+    }
+  ],
+  "equipment": {},
+  "skills": [
+    "slash",
+    "heal",
+    "focus"
+  ],
+  "progress": {
+    "clearedStage": 1
+  }
+}

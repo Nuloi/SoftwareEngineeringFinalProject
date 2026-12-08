@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
-import java.util.Scanner;
 
 import rpg.api.BattleResult;
 import rpg.api.BattleSystem;
@@ -13,6 +12,7 @@ import rpg.model.Item;
 import rpg.model.ItemType;
 import rpg.model.Skill;
 import rpg.model.SkillType;
+import rpg.util.Input;
 
 public class TurnBattleSystem implements BattleSystem {
     private static final int ATTACK = 1;
@@ -20,20 +20,11 @@ public class TurnBattleSystem implements BattleSystem {
     private static final int DEFEND = 3;
     private static final int ITEM = 4;
 
-    private final Scanner scanner;
     private final Random random = new Random();
     private int command;
     private Skill selectedSkill;
     private Item selectedItem;
     private int buffAtk;
-
-    public TurnBattleSystem() {
-        this(new Scanner(System.in));
-    }
-
-    public TurnBattleSystem(Scanner scanner) {
-        this.scanner = scanner;
-    }
 
     @Override
     public BattleResult fight(GameCharacter player, GameCharacter monster) {
@@ -186,8 +177,13 @@ public class TurnBattleSystem implements BattleSystem {
         List<Item> drops = monster.getInventory();
         if (!drops.isEmpty() && random.nextInt(100) < 20) {
             Item drop = drops.get(random.nextInt(drops.size()));
-            player.getInventory().add(drop);
             System.out.println(drop.getName() + "을(를) 얻었다!");
+            if (drop.getType() == ItemType.CONSUMABLE) {
+                player.getInventory().add(drop);
+            } else {
+                player.equip(drop);
+                System.out.println(drop.getName() + "을(를) 장착했다!");
+            }
         }
         return BattleResult.WIN;
     }
@@ -200,10 +196,6 @@ public class TurnBattleSystem implements BattleSystem {
 
     private int readInt() {
         System.out.print("> ");
-        try {
-            return Integer.parseInt(scanner.nextLine().trim());
-        } catch (NumberFormatException e) {
-            return -1;
-        }
+        return Input.readInt();
     }
 }

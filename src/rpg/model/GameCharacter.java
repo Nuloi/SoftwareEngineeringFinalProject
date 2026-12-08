@@ -86,8 +86,22 @@ public class GameCharacter {
     }
 
     public void equip(Item item) {
-        if (item.getType() == ItemType.WEAPON) weapon = item;
-        if (item.getType() == ItemType.ARMOR) armor = item;
+        if (item.getType() == ItemType.WEAPON) {
+            if (weapon != null) inventory.add(weapon);
+            weapon = item;
+        }
+        if (item.getType() == ItemType.ARMOR) {
+            if (armor != null) inventory.add(armor);
+            armor = item;
+        }
+    }
+
+    public void printStatus() {
+        System.out.printf("[%s] Lv%d  EXP %d/%d  골드 %dG%n", name, level, exp, level * 20, gold);
+        System.out.printf("HP %d/%d  MP %d/%d%n", hp, maxHp, mp, maxMp);
+        System.out.printf("ATK %d  DEF %d  SPD %d%n", getAtk(), getDef(), spd);
+        System.out.println("무기: " + (weapon == null ? "없음" : weapon.getName())
+                + "  방어구: " + (armor == null ? "없음" : armor.getName()));
     }
 
     public String getName() { return name; }
@@ -98,6 +112,8 @@ public class GameCharacter {
     public int getMaxHp() { return maxHp; }
     public int getMp() { return mp; }
     public int getMaxMp() { return maxMp; }
+    public int getBaseAtk() { return atk; }
+    public int getBaseDef() { return def; }
     public int getAtk() { return atk + (weapon == null ? 0 : weapon.getAtk()); }
     public int getDef() { return def + (armor == null ? 0 : armor.getDef()); }
     public int getSpd() { return spd; }

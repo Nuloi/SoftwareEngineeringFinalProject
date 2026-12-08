@@ -1,3 +1,5 @@
+package rpg.data;
+
 public class ProgressData {
 
     private int clearedStage;
@@ -12,4 +14,4 @@ public class ProgressData {
     public int getClearedStage() {
         return clearedStage;
     }
-}
+}

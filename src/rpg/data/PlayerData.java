@@ -1,5 +1,5 @@
 package rpg.data;
-import rpg.
+import rpg.model.GameCharacter;
 
 public class PlayerData {
 
@@ -23,19 +23,26 @@ public class PlayerData {
     public PlayerData() {
     }
 
-    public PlayerData(Player player) {
+    public PlayerData(GameCharacter player) {
 
         this.name = player.getName();
         this.level = player.getLevel();
         this.exp = player.getExp();
-        this.hp = player.getHealthPoint();
-        this.maxHp = player.getMaxHealthPoint();
+        this.hp = player.getHp();
+        this.maxHp = player.getMaxHp();
         this.mp = player.getMp();
         this.maxMp = player.getMaxMp();
-        this.atk = player.getStrength();
-        this.def = player.getDef();
+        this.atk = player.getBaseAtk();
+        this.def = player.getBaseDef();
         this.spd = player.getSpd();
         this.gold = player.getGold();
+    }
+
+    public GameCharacter toCharacter() {
+        GameCharacter player = new GameCharacter(name, level, maxHp, maxMp, atk, def, spd, exp, gold);
+        player.takeDamage(maxHp - hp);
+        player.useMp(maxMp - mp);
+        return player;
     }
 
     public String getName() {

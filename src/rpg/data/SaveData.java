@@ -1,5 +1,11 @@
 package rpg.data;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+
+import rpg.model.GameCharacter;
+import rpg.model.Item;
+import rpg.model.Skill;
 
 public class SaveData {
 
@@ -10,7 +16,6 @@ public class SaveData {
 	private ProgressData progress;
 	
 	public SaveData() {
-		System.out.println("세이브 데이터가 비어있습니다!");
 	}
 	
 	public SaveData(PlayerData player,List<InventoryData> inventory,EquipmentData equipment,List<String> skills,ProgressData progress) {
@@ -22,6 +27,44 @@ public class SaveData {
 		this.progress = progress;
 	}
 	
+	public static SaveData from(GameCharacter player, int clearedStage) {
+		List<InventoryData> inventory = new ArrayList<>();
+		for (Item item : Item.ALL) {
+			int count = Collections.frequency(player.getInventory(), item);
+			if (count > 0) inventory.add(new InventoryData(item.getId(), count));
+		}
+		List<String> skills = new ArrayList<>();
+		for (Skill skill : player.getSkills()) skills.add(skill.getId());
+		EquipmentData equipment = new EquipmentData(
+				player.getWeapon() == null ? null : player.getWeapon().getId(),
+				player.getArmor() == null ? null : player.getArmor().getId());
+		return new SaveData(new PlayerData(player), inventory, equipment, skills, new ProgressData(clearedStage));
+	}
+
+	public GameCharacter toCharacter() {
+		GameCharacter character = player.toCharacter();
+		if (inventory != null) {
+			for (InventoryData data : inventory) {
+				Item item = Item.find(data.getId());
+				for (int i = 0; item != null && i < data.getCount(); i++) character.getInventory().add(item);
+			}
+		}
+		if (equipment != null) {
+			if (Item.find(equipment.getWeapon()) != null) character.equip(Item.find(equipment.getWeapon()));
+			if (Item.find(equipment.getArmor()) != null) character.equip(Item.find(equipment.getArmor()));
+		}
+		if (skills != null) {
+			for (String id : skills) {
+				if (Skill.find(id) != null) character.getSkills().add(Skill.find(id));
+			}
+		}
+		return character;
+	}
+
+	public int getClearedStage() {
+		return progress == null ? 0 : progress.getClearedStage();
+	}
+
 	public PlayerData getPlayer() {
         return player;
     }

@@ -1,11 +1,14 @@
 package rpg.model;
 
+import java.util.List;
+
 public class Item {
     public static final Item POTION = new Item("potion", "포션", ItemType.CONSUMABLE, 30, 0, 0, 0, 20);
     public static final Item HI_POTION = new Item("hi_potion", "하이포션", ItemType.CONSUMABLE, 80, 0, 0, 0, 50);
     public static final Item ETHER = new Item("ether", "에테르", ItemType.CONSUMABLE, 0, 20, 0, 0, 30);
     public static final Item IRON_SWORD = new Item("iron_sword", "철검", ItemType.WEAPON, 0, 0, 5, 0, 100);
     public static final Item LEATHER_ARMOR = new Item("leather_armor", "가죽갑옷", ItemType.ARMOR, 0, 0, 0, 3, 80);
+    public static final List<Item> ALL = List.of(POTION, HI_POTION, ETHER, IRON_SWORD, LEATHER_ARMOR);
 
     private final String id;
     private final String name;
@@ -25,6 +28,13 @@ public class Item {
         this.atk = atk;
         this.def = def;
         this.price = price;
+    }
+
+    public static Item find(String id) {
+        for (Item item : ALL) {
+            if (item.getId().equals(id)) return item;
+        }
+        return null;
     }
 
     public String getId() { return id; }

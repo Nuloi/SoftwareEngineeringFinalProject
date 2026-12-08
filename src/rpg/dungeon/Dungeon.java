@@ -1,134 +1,111 @@
 package rpg.dungeon;
 
+import rpg.api.BattleResult;
+import rpg.api.BattleSystem;
 import rpg.api.GameEvent;
+import rpg.api.MonsterFactory;
 import rpg.model.GameCharacter;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.List;
-import java.util.ArrayList;
 import java.util.Random;
 
 public class Dungeon {
 	//총 스테이지 수와 현재 스테이지
 	private int totalStage = 10;
 	private int currentStage = 1;
-	
-	//던전 입장 상태를 문자열로 저장
-	private String status = "ready";
-	
+	private int clearedStage = 0;
+	private int eventCount = 5;
+
 	//랜덤 이벤트 확률을 0~100 사이 숫자로 정의
 	private int battleRate = 60;
 	private int shopRate = 15;
-	private int choiceRate = 15;
-	//현재 이벤트 상태를 표시하는 맵
-	private Map<String, Object> currentEvent = null;
-	//스테이지 진행 상태 저장하는 리스트
-	private List<Map<String, Object>> stageHistory = new ArrayList<>();
+	private int choiceRate = 25;
+
+	private BattleSystem battle;
+	private MonsterFactory monsters;
+	private Shop shop;
 	private Random  random = new Random();
-	
-	
-	
+
 	//던전 생성자
-	public Dungeon() {
-		
+	public Dungeon(BattleSystem battle, MonsterFactory monsters, Shop shop) {
+		this.battle = battle;
+		this.monsters = monsters;
+		this.shop = shop;
 	}
-	public Dungeon(FakeBattleSystem battle, FakeMonsterFactroy monsters, FakeShop shop) {
-		
-	}
-	
-	public void startDungeon() {
-		if(!status.equals("running"))
-			System.out.println("------- 이미 입장한 던전입니다! -------");
-		
+
+	public boolean startDungeon(GameCharacter player) {
 		System.out.println("------- 던전에 입장했습니다. -------");
-		status = "running";
+		showCurrentStage();
+
+		for (int i = 1; i <= eventCount; i++) {
+			System.out.println();
+			System.out.println("[이벤트 " + i + "/" + eventCount + "]");
+			createEvent(decideEvent()).run(player);
+			if (player.isDead())
+				return false;
+		}
+
+		System.out.println();
+		System.out.println("------- 보스 등장! -------");
+		if (battle.fight(player, monsters.createBoss(currentStage)) == BattleResult.LOSE)
+			return false;
+
+		System.out.println(currentStage + " 스테이지 클리어!");
 		nextStage();
+		return true;
 	}
-	
+
 	//발생할 랜덤 이벤트명을 저장하는 문자열 생성
 	public String decideEvent() {
-		int value = random.nextInt(100);
-		System.out.println(value);
+		int value = random.nextInt(battleRate + shopRate + choiceRate);
 		if (value < battleRate) {
             return "BATTLE";
         }
-		
+
 		else if (value < battleRate + shopRate) {
             return "SHOP";
         }
-		
+
 		else
 			return "CHOICE";
 	}
-	
-	//다음 스테이지 진행(decideEvent의 결과에 따라 랜덤 이벤트 발생)
-	public void nextStage(){
-		if(!status.equals("running"))
-			return;
-		
-		currentStage += 1;
 
-		
-		
-	}
-	
-	public void showCurrentStage() {
-		System.out.println("현재 스테이지 : " + currentStage + "스테이지");
-		String event = decideEvent();
+	public GameEvent createEvent(String event) {
 		switch(event) {
 		case "BATTLE":
 			System.out.println("전투 이벤트 발생!");
 			//몬스터 생성 및 전투 돌입
-			
-			BattleEvent battle = new BattleEvent();
-
-		
+			return new BattleEvent(battle, monsters, currentStage);
 		case "SHOP":
-			System.out.println("전투 이벤트 발생!");
+			System.out.println("상점 이벤트 발생!");
 			//상점 이벤트 발생
-			ShopEvent shop = new ShopEvent();
-			shop.run(player);
-		
-		case "CHOICE":
+			return new ShopEvent(shop);
+		default:
 			System.out.println("선택지 이벤트 발생!");
 			//선택지 돌입
-			ChoiceEvent choice = new ChoiceEvent();
-			choice.run(player);
+			return new ChoiceEvent();
 		}
 	}
-	
-	 public void completeEvent(String result) {
 
-	        if (!status.equals("RUNNING") || currentEvent == null) {
+	//다음 스테이지 진행
+	public void nextStage(){
+		clearedStage = currentStage;
+		if (currentStage < totalStage)
+			currentStage += 1;
+	}
 
-	            System.out.println("진행 중인 이벤트가 없습니다.");
-	            return;
-	        }
+	public void showCurrentStage() {
+		System.out.println("현재 스테이지 : " + currentStage + "스테이지");
+	}
 
-	        // 현재 이벤트 기록
-	        Map<String, Object> history = new HashMap<>();
+	public boolean isAllCleared() {
+		return clearedStage >= totalStage;
+	}
 
-	        history.putAll(currentEvent);
-	        history.put("result", result);
+	public int getClearedStage() {
+		return clearedStage;
+	}
 
-	        stageHistory.add(history);
-
-	        System.out.println(
-	                currentStage + " 스테이지 종료!"
-	        );
-
-	        // 보스전 종료 시 던전 클리어
-	        if (currentStage == totalStages) {
-	            clearDungeon();
-	            return;
-	        }
-
-	        // 다음 스테이지 진행
-	        nextStage();
-	    }
-	public static void main(String args[]) {
-		Dungeon dungeon = new Dungeon();
-		System.out.println(dungeon.decideEvent());
+	public void setClearedStage(int clearedStage) {
+		this.clearedStage = clearedStage;
+		currentStage = Math.min(totalStage, clearedStage + 1);
 	}
 }
-
